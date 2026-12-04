@@ -1,0 +1,12 @@
+@import 'stylesheets/vars.css';
+@import 'stylesheets/reset.css';
+@import 'stylesheets/basics.css';
+@import 'stylesheets/Header.css';
+@import 'stylesheets/Scene.css';
+@import 'stylesheets/Keys.css';
+@import 'stylesheets/Panel.css';
+@import 'stylesheets/Link.css';
+@import 'stylesheets/PlayButton.css';
+@import 'stylesheets/Slider.css';
+@import 'stylesheets/Steps.css';
+@import 'stylesheets/Street.css';

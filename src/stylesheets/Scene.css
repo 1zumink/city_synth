@@ -1,0 +1,23 @@
+.Scene {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.Scene canvas {
+  display: block;
+}
+
+/* подсказка для пустого квартала — уходит после первого дома */
+.Scene .hint {
+  position: absolute;
+  top: 12px;
+  left: 20px;
+  color: var(--text-muted);
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.Scene .hint.hidden {
+  opacity: 0;
+}

@@ -1,0 +1,21 @@
+/* Две темы: день — «архитектурный макет», ночь — квартал с огнями.
+   Цвета улиц задаются из JS (--accent у колонки улицы) */
+:root,
+[data-theme='day'] {
+  --background: #f3f2ee;
+  --border: #dedcd5;
+  --border-strong: #c4c2bb;
+  --text: #141414;
+  --text-muted: #8a877f;
+  --recording: #ff5a4e;
+
+  --font: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+[data-theme='night'] {
+  --background: #0c1120;
+  --border: #1f2740;
+  --border-strong: #3a4560;
+  --text: #eef1f8;
+  --text-muted: #7c86a0;
+}

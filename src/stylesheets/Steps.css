@@ -1,0 +1,21 @@
+/* 16 шестнадцатых такта тонкими штрихами; текущая — основным цветом */
+.Steps {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 3px;
+}
+
+.Steps .step {
+  height: 3px;
+  background-color: var(--border);
+  transition: background-color 60ms linear;
+}
+
+.Steps .step.beat {
+  background-color: var(--border-strong);
+}
+
+.Steps .step.current {
+  background-color: var(--text);
+}

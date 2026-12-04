@@ -1,0 +1,15 @@
+/* ▶ / ■ без обводки — только иконка */
+.PlayButton {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: var(--text);
+  transition: opacity 100ms ease;
+}
+
+.PlayButton:hover {
+  opacity: 0.6;
+}

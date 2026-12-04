@@ -1,0 +1,11 @@
+# dependencies (bun install)
+node_modules
+
+# output
+dist
+
+# Finder (MacOS) folder config
+.DS_Store
+
+# настройки Claude — не часть проекта
+.claude

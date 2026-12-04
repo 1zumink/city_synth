@@ -1,0 +1,12 @@
+{
+  "name": "city-synth",
+  "scripts": {
+    "dev": "bun bun.config.dev.js",
+    "clean": "rm -rf dist",
+    "build": "bun run clean && bun run bun.config.prod.js"
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "tone": "^15.1.22"
+  }
+}

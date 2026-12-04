@@ -1,0 +1,22 @@
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100vh;
+  overflow: hidden;
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text);
+  background-color: var(--background);
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color 400ms ease,
+    color 400ms ease;
+}
+
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+}

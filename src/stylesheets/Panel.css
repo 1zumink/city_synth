@@ -1,0 +1,43 @@
+/* одна строка: транспорт и четыре улицы через тонкие разделители */
+.Panel {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  border-top: 1px solid var(--border);
+  transition: border-color 400ms ease;
+}
+
+.Transport,
+.Street {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 14px 20px 16px;
+}
+
+.Transport .head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.Streets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.Street {
+  border-left: 1px solid var(--border);
+  transition:
+    opacity 200ms ease,
+    border-color 400ms ease;
+}
+
+@media (max-width: 900px) {
+  .Panel {
+    grid-template-columns: 1fr;
+  }
+
+  .Streets {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

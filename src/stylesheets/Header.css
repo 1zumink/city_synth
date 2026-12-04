@@ -1,0 +1,18 @@
+.Header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 16px 20px 0;
+}
+
+.Header .logo {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.Header .actions {
+  display: flex;
+  gap: 28px;
+}

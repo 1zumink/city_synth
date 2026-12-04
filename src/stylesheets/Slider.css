@@ -1,0 +1,63 @@
+/* бегунок в одну строку: подпись | трек | значение.
+   Трек — тонкая линия, пройденная часть цветом --accent (цвет улицы) */
+.Slider {
+  display: grid;
+  grid-template-columns: 64px 1fr 24px;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+}
+
+.Slider .value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.Slider input {
+  --fill: 0.5;
+  width: 100%;
+  height: 14px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.Slider input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    var(--accent, var(--text)) calc(var(--fill) * 100%),
+    var(--border-strong) 0
+  );
+}
+
+.Slider input::-moz-range-track {
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    var(--accent, var(--text)) calc(var(--fill) * 100%),
+    var(--border-strong) 0
+  );
+}
+
+.Slider input::-webkit-slider-thumb {
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--accent, var(--text));
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.Slider input::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--accent, var(--text));
+}
