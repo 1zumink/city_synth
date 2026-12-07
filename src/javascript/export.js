@@ -3,6 +3,7 @@ import { mixer } from './mixer.js'
 import { scene } from './scene/scene.js'
 import { createButton, createLinks } from './ui/controls.js'
 import { download, timestampName } from './utilities.js'
+import { t, shareUrl } from './i18n.js'
 
 // СОХРАНЕНИЕ КВАРТАЛА — картинка (PNG холста), звук (запись мастера
 // в .webm) и ссылка (квартал уже лежит в адресе страницы, см. city.js)
@@ -34,7 +35,7 @@ function renderRecording() {
 
   button.innerText = exporter.recording
     ? `● ${formatTime(Tone.now() - exporter.startedAt)}`
-    : 'запись'
+    : t('export.record')
 }
 
 export async function toggleRecording() {
@@ -61,25 +62,28 @@ export async function toggleRecording() {
 
 export async function copyLink() {
   const button = exporter.buttons.link
+  // язык кладём и в адрес — если буфер обмена недоступен, ссылку берут оттуда
+  const url = shareUrl()
+  history.replaceState(null, '', url)
 
   try {
-    await navigator.clipboard.writeText(location.href)
-    button.innerText = 'скопировано'
+    await navigator.clipboard.writeText(url)
+    button.innerText = t('export.copied')
   } catch {
-    button.innerText = 'ссылка в адресе'
+    button.innerText = t('export.linkInAddress')
   }
 
   setTimeout(() => {
-    button.innerText = 'ссылка'
+    button.innerText = t('export.link')
   }, 1500)
 }
 
 export function initExportUI(containerId) {
   const container = document.getElementById(containerId)
 
-  exporter.buttons.picture = createButton('картинка', savePicture)
-  exporter.buttons.record = createButton('запись', toggleRecording)
-  exporter.buttons.link = createButton('ссылка', copyLink)
+  exporter.buttons.picture = createButton(t('export.picture'), savePicture)
+  exporter.buttons.record = createButton(t('export.record'), toggleRecording)
+  exporter.buttons.link = createButton(t('export.link'), copyLink)
 
   container.appendChild(createLinks(Object.values(exporter.buttons)))
 }

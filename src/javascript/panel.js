@@ -15,6 +15,7 @@ import {
   createButton,
   createLinks
 } from './ui/controls.js'
+import { t } from './i18n.js'
 
 // ПАНЕЛЬ — одна строка: транспорт (старт, шаги такта, темп, рандом)
 // и колонки улиц. Клик по названию улицы глушит её
@@ -62,14 +63,14 @@ function initTransportUI(container) {
   const head = document.createElement('div')
   head.className = 'head'
 
-  panel.playToggle = createPlayToggle('квартал', isPlaying(), togglePlay)
+  panel.playToggle = createPlayToggle(t('play.label'), isPlaying(), togglePlay)
   head.appendChild(panel.playToggle.element)
   head.appendChild(createSteps())
   container.appendChild(head)
 
   container.appendChild(
     createSlider(
-      'темп',
+      t('tempo'),
       {
         min: 60,
         max: 160,
@@ -83,9 +84,9 @@ function initTransportUI(container) {
 
   container.appendChild(
     createLinks([
-      createButton('случайно', randomizeCity),
-      createButton('ритм', shuffleRotations),
-      createButton('снести', clearCity)
+      createButton(t('random'), randomizeCity),
+      createButton(t('rhythm'), shuffleRotations),
+      createButton(t('clear'), clearCity)
     ])
   )
 }
@@ -107,7 +108,7 @@ function createStreetColumn({ config }, street) {
   element.className = 'Street'
   element.style.setProperty('--accent', config.color)
   element.innerHTML = `
-    <button class="name" title="${config.hint} · клавиша ${street + 1}">
+    <button class="name" title="${config.hint} · ${t('streetKey')} ${street + 1}">
       <span class="mark"></span>${config.title}
     </button>
   `
@@ -120,7 +121,7 @@ function createStreetColumn({ config }, street) {
 
   element.appendChild(
     createSlider(
-      'громкость',
+      t('volume'),
       {
         min: -40,
         max: 6,

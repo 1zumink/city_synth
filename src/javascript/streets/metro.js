@@ -1,13 +1,14 @@
 import * as Tone from 'tone'
 import { createClock } from '../utilities.js'
+import { t } from '../i18n.js'
 
 // МЕТРО — бас, гул под кварталом. Моносинт: на шаге звучит один дом —
 // самый высокий из тех, у кого удар. Цепочка: фильтр → искажение → канал
 
 export const metro = {
   id: 'metro',
-  title: 'Метро',
-  hint: 'бас · моно',
+  title: t('metro.title'),
+  hint: t('metro.hint'),
   key: 'Digit1',
   color: '#4f7cff',
   // ноты участков слева направо: ля-минорная пентатоника
@@ -60,7 +61,7 @@ export const metro = {
     node: null
   },
   // какой эффект крутит бегунок «Эффект» на карточке улицы
-  fx: { title: 'Грязь', key: 'distortion' },
+  fx: { title: t('metro.fx'), key: 'distortion' },
   clock: createClock()
 }
 

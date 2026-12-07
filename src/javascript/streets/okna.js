@@ -1,12 +1,13 @@
 import * as Tone from 'tone'
+import { t } from '../i18n.js'
 
 // ОКНА — арпеджио, мерцающие огоньки сверху. FM-колокольчик,
 // цепочка: пинг-понг-эхо → реверб → канал
 
 export const okna = {
   id: 'okna',
-  title: 'Окна',
-  hint: 'арпеджио · FM',
+  title: t('okna.title'),
+  hint: t('okna.hint'),
   key: 'Digit3',
   color: '#ffb020',
   notes: ['A4', 'C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6'],
@@ -53,7 +54,7 @@ export const okna = {
     mute: false,
     node: null
   },
-  fx: { title: 'Эхо', key: 'pingPongDelay' }
+  fx: { title: t('okna.fx'), key: 'pingPongDelay' }
 }
 
 export function initOkna(output) {

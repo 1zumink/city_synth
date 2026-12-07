@@ -21,7 +21,8 @@ import { initKeyboard, moveCursorTo } from './keyboard.js'
 import { initPanelUI, togglePlay, toggleStreet, renderPlay } from './panel.js'
 import { initThemeUI, setTheme, toggleTheme, savedTheme } from './theme.js'
 import { initExportUI, savePicture, toggleRecording } from './export.js'
-import { createButton } from './ui/controls.js'
+import { createButton, createToggleSet } from './ui/controls.js'
+import { lang, langOptions, setLang, t, applyStaticText } from './i18n.js'
 
 // СБОРКА ИНСТРУМЕНТА: квартал → звук → сцена → интерфейс → клавиши
 
@@ -76,15 +77,25 @@ function initKeysHelp() {
   const toggleKeys = () => keys.classList.toggle('open')
 
   const button = createButton('?', toggleKeys)
-  button.title = 'Клавиши'
+  button.title = t('keys.title')
   document.getElementById('keysToggle').appendChild(button)
 
   return toggleKeys
 }
 
+// ru / en в шапке — рядом с днём и ночью
+function initLangUI() {
+  const control = createToggleSet(langOptions, lang, setLang)
+  control.element.classList.add('lang')
+  control.element.title = t('lang.title')
+  document.getElementById('langSwitch').appendChild(control.element)
+}
+
 function initUI() {
+  applyStaticText()
   initPanelUI('transport', 'streets')
   initThemeUI('themeSwitch')
+  initLangUI()
   initExportUI('saveActions')
   setTheme(savedTheme())
   initHint()

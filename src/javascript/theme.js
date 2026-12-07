@@ -1,5 +1,6 @@
 import { setPalette } from './scene/scene.js'
 import { createToggleSet } from './ui/controls.js'
+import { t } from './i18n.js'
 
 // ДЕНЬ И НОЧЬ — тема интерфейса (CSS-переменные через data-theme на body)
 // и палитра сцены. Сцена перетекает в новую палитру плавно
@@ -8,8 +9,8 @@ export const theme = {
   current: 'day',
   storageKey: 'city-synth-theme',
   options: [
-    { id: 'day', title: 'день' },
-    { id: 'night', title: 'ночь' }
+    { id: 'day', title: t('theme.day') },
+    { id: 'night', title: t('theme.night') }
   ],
   control: null
 }

@@ -1,3 +1,5 @@
+import { t } from '../i18n.js'
+
 // Мелкие элементы управления, которые собираются из JS.
 // Нейминг классов: компонент с заглавной (Slider, Link, PlayButton),
 // состояние — строчными модификаторами (.active)
@@ -65,7 +67,7 @@ export function createPlayToggle(label, active, onToggle) {
   function setActive(value) {
     element.classList.toggle('active', value)
     element.innerHTML = playIcon(value)
-    element.title = `${value ? 'Остановить' : 'Запустить'} ${label}`
+    element.title = `${t(value ? 'play.stop' : 'play.start')} ${label}`
     element.setAttribute('aria-label', element.title)
   }
 

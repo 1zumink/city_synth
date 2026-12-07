@@ -7,6 +7,7 @@ import clap from '../../samples/HANDCLP1.WAV'
 import rim from '../../samples/RIM127.WAV'
 import closedHat from '../../samples/HHCD2.WAV'
 import openHat from '../../samples/HHOD4.WAV'
+import { t } from '../i18n.js'
 
 // СТРОЙКА — перкуссия TR-909, стук квартала. Каждый участок — свой
 // барабан, от бочки слева до открытого хэта справа.
@@ -14,8 +15,8 @@ import openHat from '../../samples/HHOD4.WAV'
 
 export const stroyka = {
   id: 'stroyka',
-  title: 'Стройка',
-  hint: 'перкуссия · 909',
+  title: t('stroyka.title'),
+  hint: t('stroyka.hint'),
   key: 'Digit4',
   color: '#ff5a4e',
   samples: [kick, lowTom, midTom, snare, clap, rim, closedHat, openHat],
@@ -40,7 +41,7 @@ export const stroyka = {
     mute: false,
     node: null
   },
-  fx: { title: 'Крошка', key: 'bitCrusher' }
+  fx: { title: t('stroyka.fx'), key: 'bitCrusher' }
 }
 
 export function initStroyka(output) {

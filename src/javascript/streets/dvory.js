@@ -1,12 +1,13 @@
 import * as Tone from 'tone'
+import { t } from '../i18n.js'
 
 // ДВОРЫ — аккорды, тёплый фон квартала. У каждого участка свой аккорд
 // ля минора. Цепочка: фильтр → хорус → реверб → канал
 
 export const dvory = {
   id: 'dvory',
-  title: 'Дворы',
-  hint: 'аккорды · пэд',
+  title: t('dvory.title'),
+  hint: t('dvory.hint'),
   key: 'Digit2',
   color: '#2bb673',
   chords: [
@@ -64,7 +65,7 @@ export const dvory = {
     mute: false,
     node: null
   },
-  fx: { title: 'Реверб', key: 'reverb' }
+  fx: { title: t('dvory.fx'), key: 'reverb' }
 }
 
 export function initDvory(output) {
