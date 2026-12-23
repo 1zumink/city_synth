@@ -1,13 +1,14 @@
-/* одна строка: транспорт и четыре улицы через тонкие разделители */
+/* одна строка: транспорт, мир и два голоса через тонкие разделители */
 .Panel {
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 260px 280px 1fr;
   border-top: 1px solid var(--border);
   transition: border-color 400ms ease;
 }
 
 .Transport,
-.Street {
+.World,
+.Voice {
   display: grid;
   align-content: start;
   gap: 10px;
@@ -20,24 +21,36 @@
   gap: 14px;
 }
 
-.Streets {
+.World .row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 48px 1fr;
 }
 
-.Street {
+.World .title {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.Voices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.World,
+.Voice {
   border-left: 1px solid var(--border);
   transition:
     opacity 200ms ease,
     border-color 400ms ease;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .Panel {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .Streets {
-    grid-template-columns: repeat(2, 1fr);
+  .Voices {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border);
   }
 }

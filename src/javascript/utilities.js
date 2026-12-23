@@ -1,18 +1,3 @@
-import * as Tone from 'tone'
-
-// Монофонические синты Tone.js падают с ошибкой «Start time must be strictly
-// greater than previous start time», если два старта попадают в одно время.
-// Часы возвращают время не раньше запрошенного и строго позже предыдущего
-export function createClock(minGap = 0.005) {
-  let last = 0
-
-  return (time = Tone.now(), duration = 0) => {
-    const next = Math.max(time, last + minGap)
-    last = next + duration
-    return next
-  }
-}
-
 export function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max)
 }

@@ -1,36 +1,41 @@
 import * as Tone from 'tone'
 import {
-  initCity,
-  onCityChange,
-  raise,
-  lower,
-  allBuildings,
-  randomizeCity,
+  initWorld,
+  onWorldChange,
+  randomizeWorld,
   shuffleRotations
-} from './city.js'
+} from './world.js'
 import { initMixer, mixer } from './mixer.js'
-import { initStreets, initSequencer, onStep, play } from './sequencer.js'
+import {
+  initVoices,
+  initSequencer,
+  onStep,
+  onPlants,
+  play
+} from './sequencer.js'
 import { initScene } from './scene/scene.js'
 import {
   initBuildings,
   growBuildings,
   flashBuildings
 } from './scene/buildings.js'
+import { initPlants, flashPlants } from './scene/plants.js'
 import { initPicker } from './scene/picker.js'
 import { initKeyboard, moveCursorTo } from './keyboard.js'
-import { initPanelUI, togglePlay, toggleStreet, renderPlay } from './panel.js'
+import { add, remove, toggleKind, toggleLife } from './hand.js'
+import { initPanelUI, togglePlay, toggleVoice, renderPlay } from './panel.js'
 import { initThemeUI, setTheme, toggleTheme, savedTheme } from './theme.js'
 import { initExportUI, savePicture, toggleRecording } from './export.js'
 import { createButton, createToggleSet } from './ui/controls.js'
 import { lang, langOptions, setLang, t, applyStaticText } from './i18n.js'
 
-// СБОРКА ИНСТРУМЕНТА: квартал → звук → сцена → интерфейс → клавиши
+// СБОРКА ИНСТРУМЕНТА: мир → звук → сцена → интерфейс → клавиши
 
 // WEB AUDIO AND TONE STUFF
 
 function initSound() {
   initMixer()
-  initStreets(mixer.master.node)
+  initVoices(mixer.master.node)
   initSequencer()
 }
 
@@ -39,37 +44,24 @@ function initSound() {
 function initGraphics() {
   initScene('scene', savedTheme())
   initBuildings()
+  initPlants()
 
   initPicker({
-    onPick: (building, isLower) => {
-      moveCursorTo(building)
-      isLower ? lower(building) : raise(building)
+    onPick: (lot, isRemove) => {
+      moveCursorTo(lot)
+      isRemove ? remove(lot) : add(lot)
     },
-    onHover: (building) => {
-      if (building) moveCursorTo(building)
+    onHover: (lot) => {
+      if (lot) moveCursorTo(lot)
     }
   })
 
-  onCityChange(growBuildings)
+  onWorldChange(growBuildings)
   onStep((step, hits) => flashBuildings(hits))
+  onPlants(flashPlants)
 }
 
 // UI
-
-// подсказка «кликни по участку» уходит, как только в квартале есть дом
-function initHint() {
-  const hint = document.getElementById('hint')
-
-  function render() {
-    hint.classList.toggle(
-      'hidden',
-      allBuildings().some((b) => b.floors > 0)
-    )
-  }
-
-  onCityChange(render)
-  render()
-}
 
 // список клавиш спрятан и открывается по «?» — в шапке или клавишей
 function initKeysHelp() {
@@ -93,21 +85,20 @@ function initLangUI() {
 
 function initUI() {
   applyStaticText()
-  initPanelUI('transport', 'streets')
+  initPanelUI()
   initThemeUI('themeSwitch')
   initLangUI()
   initExportUI('saveActions')
   setTheme(savedTheme())
-  initHint()
   const toggleKeys = initKeysHelp()
 
   initKeyboard({
     Space: togglePlay,
-    Digit1: () => toggleStreet(0),
-    Digit2: () => toggleStreet(1),
-    Digit3: () => toggleStreet(2),
-    Digit4: () => toggleStreet(3),
-    KeyR: randomizeCity,
+    Digit1: () => toggleVoice(0),
+    Digit2: () => toggleVoice(1),
+    KeyT: toggleKind,
+    KeyL: toggleLife,
+    KeyR: randomizeWorld,
     KeyS: shuffleRotations,
     KeyN: toggleTheme,
     KeyP: savePicture,
@@ -118,7 +109,7 @@ function initUI() {
 
 // Браузер разрешает звук только после действия пользователя, поэтому
 // запускаем его по первому клику или клавише — тем же нажатием, которое
-// строит первый этаж. Слушаем на погружении (capture), чтобы транспорт
+// впервые вмешивается в мир. Слушаем на погружении (capture), чтобы транспорт
 // успел запуститься раньше, чем сработает сам клик.
 // Квартал сам запускается от клика по сцене или от клавиши; клик по кнопке
 // и пробел не запускают — иначе тот же клик тут же бы его остановил
@@ -130,6 +121,8 @@ function initAudioUnlock() {
     document.removeEventListener('keydown', unlock, true)
 
     Tone.start()
+    // подсказка «кликни, чтобы услышать» больше не нужна
+    document.getElementById('hint').classList.add('hidden')
 
     const startsCity =
       e.type === 'keydown' ? e.code !== 'Space' : e.target === canvas
@@ -144,7 +137,7 @@ function initAudioUnlock() {
 }
 
 export function initSketch() {
-  initCity()
+  initWorld()
   initSound()
   initGraphics()
   initUI()

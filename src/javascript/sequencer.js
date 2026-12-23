@@ -1,84 +1,92 @@
 import * as Tone from 'tone'
-import { city } from './city.js'
-import { metro, initMetro, playMetro } from './streets/metro.js'
-import { dvory, initDvory, playDvory } from './streets/dvory.js'
-import { okna, initOkna, playOkna } from './streets/okna.js'
-import { stroyka, initStroyka, playStroyka } from './streets/stroyka.js'
+import { world, balance, onWorldChange } from './world.js'
+import { live } from './life.js'
+import {
+  cityVoice,
+  initCityVoice,
+  playCityStep,
+  tuneCityVoice
+} from './voices/city.js'
+import {
+  plantsVoice,
+  initPlantsVoice,
+  playPlants,
+  tunePlantsVoice
+} from './voices/plants.js'
 
-// СЕКВЕНСОР КВАРТАЛА — одна петля на 16 шестнадцатых.
-// На каждом шаге каждая улица смотрит на свои дома: у кого в рисунке
-// удар, тот звучит. Рисунок дома читается заново на каждом шаге,
-// поэтому достроенный этаж слышен уже со следующей шестнадцатой
+// СЕКВЕНСОР — три петли на одном транспорте:
+// город бьёт шестнадцатыми, растения поют пунктирными восьмыми,
+// а раз в четверть мир делает вдох (life.js). Рисунки читаются заново
+// на каждом шаге, поэтому изменения мира слышны сразу
 
 export const sequencer = {
   subdivision: '16n',
+  lifeInterval: '4n',
   bpm: 100,
-  current: -1,
-  node: null,
-  listeners: []
+  stepListeners: [],
+  plantListeners: [],
+  idleTimer: null
 }
 
-// порядок = номер улицы в квартале, от ближней к дальней
-export const streets = [
-  { config: metro, init: initMetro, play: playMetro },
-  { config: dvory, init: initDvory, play: playDvory },
-  { config: okna, init: initOkna, play: playOkna },
-  { config: stroyka, init: initStroyka, play: playStroyka }
-]
+export const voices = [cityVoice, plantsVoice]
 
-// выше дом — громче удар
-function velocityOf(building) {
-  return 0.55 + (building.floors / city.maxFloors) * 0.45
-}
-
-// кто звучит на шаге: дома с ударом, сначала самые высокие
-function hitsAt(street, step) {
-  return city.buildings[street]
-    .filter((building) => building.pattern[step])
-    .sort((a, b) => b.floors - a.floors)
-}
-
-function playStep(time, step) {
-  const hits = []
-
-  streets.forEach(({ config, play }, street) => {
-    const playing = hitsAt(street, step).slice(0, config.voicesPerStep)
-
-    // несколько домов разом звучат тише каждого по отдельности
-    const balance = 1 / Math.sqrt(Math.max(playing.length, 1))
-
-    playing.forEach((building) => {
-      play(building, time, velocityOf(building) * balance)
-      hits.push(building)
-    })
-  })
-
-  // подсветка — в такт со звуком, а не раньше
-  Tone.getDraw().schedule(() => {
-    sequencer.current = step
-    sequencer.listeners.forEach((listener) => listener(step, hits))
-  }, time)
-}
-
-// подписка на шаги: (step, hits) — для вспышек домов и индикатора
+// подписка на шаги города: (step, участки) — вспышки окон и индикатор
 export function onStep(listener) {
-  sequencer.listeners.push(listener)
+  sequencer.stepListeners.push(listener)
 }
 
-export function initStreets(output) {
-  streets.forEach(({ init }) => init(output))
+// подписка на ноты растений: (участки) — вспышки листвы
+export function onPlants(listener) {
+  sequencer.plantListeners.push(listener)
+}
+
+// подсветка — в такт со звуком, а не раньше
+function draw(time, callback) {
+  Tone.getDraw().schedule(callback, time)
+}
+
+function tuneVoices() {
+  const shares = balance()
+  tuneCityVoice(shares)
+  tunePlantsVoice(shares)
+}
+
+export function initVoices(output) {
+  initCityVoice(output)
+  initPlantsVoice(output)
+
+  onWorldChange(tuneVoices)
+  tuneVoices()
 }
 
 export function initSequencer() {
-  Tone.getTransport().bpm.value = sequencer.bpm
+  const transport = Tone.getTransport()
+  transport.bpm.value = sequencer.bpm
 
-  const indices = Array.from({ length: city.steps }, (_, i) => i)
+  // мир вдыхает чуть раньше доли — на саму долю он уже новый
+  transport.scheduleRepeat(live, sequencer.lifeInterval, '16n')
 
-  sequencer.node = new Tone.Sequence(
-    playStep,
-    indices,
+  new Tone.Sequence(
+    (time, step) => {
+      const hits = playCityStep(step, time)
+      draw(time, () =>
+        sequencer.stepListeners.forEach((listener) => listener(step, hits))
+      )
+    },
+    Array.from({ length: world.steps }, (_, step) => step),
     sequencer.subdivision
   ).start(0)
+
+  new Tone.Loop((time) => {
+    const lots = playPlants(time)
+    if (!lots.length) return
+    draw(time, () =>
+      sequencer.plantListeners.forEach((listener) => listener(lots))
+    )
+  }, plantsVoice.interval).start(0)
+
+  // до первого клика звука нет, но мир уже живёт — в том же темпе
+  sequencer.idleTimer = setInterval(live, 60000 / sequencer.bpm)
 }
 
 export function isPlaying() {
@@ -86,21 +94,21 @@ export function isPlaying() {
 }
 
 export function play() {
+  clearInterval(sequencer.idleTimer)
   Tone.getTransport().start()
 }
 
+// стоп останавливает и музыку, и мир: они одно и то же
 export function stop() {
   Tone.getTransport().stop()
-  sequencer.current = -1
-  sequencer.listeners.forEach((listener) => listener(-1, []))
+  sequencer.stepListeners.forEach((listener) => listener(-1, []))
 }
 
 export function setTempo(bpm) {
   Tone.getTransport().bpm.rampTo(bpm, 0.1)
 }
 
-export function setStreetMute(street, mute) {
-  const channel = streets[street].config.channel
+export function setVoiceMute({ channel }, mute) {
   channel.mute = mute
   channel.node.mute = mute
 }

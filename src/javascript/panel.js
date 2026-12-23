@@ -1,13 +1,21 @@
-import { city, randomizeCity, shuffleRotations, clearCity } from './city.js'
+import {
+  world,
+  balance,
+  onWorldChange,
+  randomizeWorld,
+  shuffleRotations,
+  clearWorld
+} from './world.js'
 import {
   sequencer,
-  streets,
+  voices,
   onStep,
+  onPlants,
   isPlaying,
   play,
   stop,
   setTempo,
-  setStreetMute
+  setVoiceMute
 } from './sequencer.js'
 import {
   createSlider,
@@ -15,14 +23,14 @@ import {
   createButton,
   createLinks
 } from './ui/controls.js'
+import { createHandUI } from './hand.js'
 import { t } from './i18n.js'
 
-// ПАНЕЛЬ — одна строка: транспорт (старт, шаги такта, темп, рандом)
-// и колонки улиц. Клик по названию улицы глушит её
+// ПАНЕЛЬ — одна строка: транспорт, мир (сам или вручную, что сажаем)
+// и колонки двух голосов. Клик по названию голоса глушит его
 
 export const panel = {
   playToggle: null,
-  tempoLabel: null,
   stepElements: [],
   columns: []
 }
@@ -47,7 +55,7 @@ function createSteps() {
   const element = document.createElement('div')
   element.className = 'Steps'
 
-  panel.stepElements = Array.from({ length: city.steps }, (_, index) => {
+  panel.stepElements = Array.from({ length: world.steps }, (_, index) => {
     const step = document.createElement('div')
     step.className = 'step'
     // доли такта чуть заметнее
@@ -81,44 +89,48 @@ function initTransportUI(container) {
       setTempo
     )
   )
+}
 
-  container.appendChild(
+// МИР
+
+function initWorldUI(container) {
+  container.append(
+    ...createHandUI(),
     createLinks([
-      createButton(t('random'), randomizeCity),
+      createButton(t('random'), randomizeWorld),
       createButton(t('rhythm'), shuffleRotations),
-      createButton(t('clear'), clearCity)
+      createButton(t('clear'), clearWorld)
     ])
   )
 }
 
-// УЛИЦЫ
+// ГОЛОСА
 
-export function toggleStreet(street) {
-  setStreetMute(street, !streets[street].config.channel.mute)
-  renderStreet(street)
+export function toggleVoice(index) {
+  const voice = voices[index]
+  setVoiceMute(voice, !voice.channel.mute)
+  panel.columns[index].element.classList.toggle('off', voice.channel.mute)
 }
 
-function renderStreet(street) {
-  const { mute } = streets[street].config.channel
-  panel.columns[street].element.classList.toggle('off', mute)
-}
-
-function createStreetColumn({ config }, street) {
+function createVoiceColumn(voice, index) {
   const element = document.createElement('div')
-  element.className = 'Street'
-  element.style.setProperty('--accent', config.color)
+  element.className = 'Voice'
+  element.style.setProperty('--accent', voice.color)
   element.innerHTML = `
-    <button class="name" title="${config.hint} · ${t('streetKey')} ${street + 1}">
-      <span class="mark"></span>${config.title}
-    </button>
+    <div class="head">
+      <button class="name" title="${voice.hint} · ${t('voiceKey')} ${index + 1}">
+        <span class="mark"></span>${voice.title}
+      </button>
+      <div class="share" title="${t('share')}"><div class="fill"></div></div>
+      <span class="value"></span>
+    </div>
   `
 
   element
     .querySelector('.name')
-    .addEventListener('click', () => toggleStreet(street))
+    .addEventListener('click', () => toggleVoice(index))
 
-  const channel = config.channel
-
+  const { channel } = voice
   element.appendChild(
     createSlider(
       t('volume'),
@@ -136,10 +148,10 @@ function createStreetColumn({ config }, street) {
     )
   )
 
-  const effect = config[config.fx.key]
+  const effect = voice[voice.fx.key]
   element.appendChild(
     createSlider(
-      config.fx.title.toLowerCase(),
+      voice.fx.title,
       {
         min: 0,
         max: 1,
@@ -151,34 +163,51 @@ function createStreetColumn({ config }, street) {
     )
   )
 
-  return { element, mark: element.querySelector('.mark') }
+  return {
+    id: voice.id,
+    element,
+    mark: element.querySelector('.mark'),
+    fill: element.querySelector('.fill'),
+    share: element.querySelector('.head .value')
+  }
 }
 
-function initStreetsUI(container) {
-  // слева направо — от ближней улицы (внизу слева на экране) к дальней
-  panel.columns = streets.map(createStreetColumn)
-  panel.columns.forEach(({ element }) => container.appendChild(element))
+// сколько сейчас в квартале города и сколько растений
+function renderShares() {
+  const shares = balance()
+  panel.columns.forEach(({ id, fill, share }) => {
+    fill.style.transform = `scaleX(${shares[id]})`
+    share.innerText = Math.round(shares[id] * 100)
+  })
+}
 
-  streets.forEach((_, street) => renderStreet(street))
+// метка голоса вспыхивает на ноте — как окна домов и листва
+function flashMark(index, duration) {
+  panel.columns[index].mark.animate([{ opacity: 1 }, { opacity: 0.35 }], {
+    duration,
+    easing: 'ease-out'
+  })
 }
 
 function showStep(step, hits) {
   panel.stepElements.forEach((element, index) => {
     element.classList.toggle('current', index === step)
   })
-
-  // метка улицы вспыхивает на ударе — как окна её домов
-  new Set(hits.map((building) => building.street)).forEach((street) => {
-    panel.columns[street].mark.animate([{ opacity: 1 }, { opacity: 0.35 }], {
-      duration: 240,
-      easing: 'ease-out'
-    })
-  })
+  if (hits.length) flashMark(0, 240)
 }
 
-export function initPanelUI(transportId, streetsId) {
-  initTransportUI(document.getElementById(transportId))
-  initStreetsUI(document.getElementById(streetsId))
+export function initPanelUI() {
+  initTransportUI(document.getElementById('transport'))
+  initWorldUI(document.getElementById('world'))
+
+  panel.columns = voices.map(createVoiceColumn)
+  document
+    .getElementById('voices')
+    .append(...panel.columns.map(({ element }) => element))
+
+  onWorldChange(renderShares)
+  renderShares()
 
   onStep(showStep)
+  onPlants(() => flashMark(1, 900))
 }

@@ -1,12 +1,12 @@
 import * as THREE from 'three'
-import { city, allBuildings } from '../city.js'
-import { streets } from '../sequencer.js'
+import { world, allLots } from '../world.js'
+import { cityVoice } from '../voices/city.js'
 import { easeOutBack, easeOutCubic, clamp } from '../utilities.js'
 import { scene, layout, plotPosition, onFrame } from './scene.js'
 
 // ДОМА — у каждого участка плита и дом над ней. Дом — коробка, которую
 // растягиваем по высоте. Окна — текстура одного этажа, повторённая
-// столько раз, сколько этажей. На ударе окна вспыхивают цветом улицы
+// столько раз, сколько этажей. На ударе окна вспыхивают цветом города
 
 export const buildings = {
   growTime: 0.55,
@@ -40,8 +40,8 @@ function createFloorTexture(wall, window) {
   return texture
 }
 
-function createItem(building) {
-  const { x, z } = plotPosition(building.street, building.plot)
+function createItem(lot) {
+  const { x, z } = plotPosition(lot.street, lot.plot)
 
   const plot = new THREE.Mesh(
     new THREE.BoxGeometry(
@@ -53,7 +53,7 @@ function createItem(building) {
   )
   plot.position.set(x, layout.plotHeight / 2, z)
   plot.receiveShadow = true
-  plot.userData.building = building
+  plot.userData.lot = lot
   scene.node.add(plot)
 
   const map = buildings.textures.wall.clone()
@@ -78,21 +78,20 @@ function createItem(building) {
   mesh.position.set(x, layout.plotHeight, z)
   mesh.castShadow = true
   mesh.receiveShadow = true
-  mesh.userData.building = building
+  mesh.userData.lot = lot
   scene.node.add(mesh)
 
   return {
-    building,
+    lot,
     plot,
     mesh,
     wallMaterial,
-    color: new THREE.Color(streets[building.street].config.color),
+    color: new THREE.Color(cityVoice.color),
     // при загрузке дома из ссылки вырастают волной, по очереди
     height: 0,
     from: 0,
-    to: building.floors,
-    startTime:
-      performance.now() / 1000 + 0.3 + (building.street + building.plot) * 0.05,
+    to: lot.floors,
+    startTime: performance.now() / 1000 + 0.3 + (lot.street + lot.plot) * 0.05,
     flash: 0
   }
 }
@@ -116,39 +115,44 @@ function createCursor() {
   scene.node.add(buildings.cursor)
 }
 
-export function setCursor(building) {
-  if (!building) {
+export function setCursor(lot) {
+  if (!lot) {
     buildings.cursor.visible = false
     return
   }
 
-  const { x, z } = plotPosition(building.street, building.plot)
+  const { x, z } = plotPosition(lot.street, lot.plot)
   buildings.cursor.position.x = x
   buildings.cursor.position.z = z
   buildings.cursor.visible = true
 }
 
-function itemOf(building) {
-  return buildings.items[building.street * city.plots + building.plot]
+function itemOf(lot) {
+  return buildings.items[lot.street * world.plots + lot.plot]
+}
+
+// высота дома на сцене прямо сейчас — по ней ползёт плющ
+export function heightOf(lot) {
+  return Math.max(itemOf(lot).height, 0) * layout.floorHeight
 }
 
 // запустить рост (или снос) дома к новой высоте
 export function growBuildings(changed) {
   const now = performance.now() / 1000
 
-  changed.forEach((building) => {
-    const item = itemOf(building)
-    if (item.to === building.floors) return
+  changed.forEach((lot) => {
+    const item = itemOf(lot)
+    if (item.to === lot.floors) return
 
     item.from = item.height
-    item.to = building.floors
+    item.to = lot.floors
     item.startTime = now
   })
 }
 
 export function flashBuildings(hits) {
-  hits.forEach((building) => {
-    itemOf(building).flash = 1
+  hits.forEach((lot) => {
+    itemOf(lot).flash = 1
   })
 }
 
@@ -172,7 +176,7 @@ function updateItem(item, dt, look, now) {
   item.mesh.scale.x = bump
   item.mesh.scale.z = bump
 
-  // окна: ровный тёплый свет ночью + вспышка цветом улицы на ударе
+  // окна: ровный тёплый свет ночью + вспышка цветом города на ударе
   flashColor
     .copy(item.color)
     .multiplyScalar(item.flash * buildings.flashStrength)
@@ -188,7 +192,7 @@ export function initBuildings() {
   buildings.plotMaterial = new THREE.MeshLambertMaterial()
   buildings.roofMaterial = new THREE.MeshLambertMaterial()
 
-  buildings.items = allBuildings().map(createItem)
+  buildings.items = allLots().map(createItem)
   createCursor()
 
   onFrame((dt, look) => {

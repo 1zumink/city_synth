@@ -16,25 +16,25 @@ function pick(event) {
   raycaster.setFromCamera(pointer, scene.camera)
   const [hit] = raycaster.intersectObjects(pickableMeshes(), false)
 
-  return hit?.object.userData.building ?? null
+  return hit?.object.userData.lot ?? null
 }
 
-// onPick(building, lower) — клик: lower = true для Shift+клика и правой кнопки;
-// onHover(building | null) — участок под мышью
+// onPick(lot, lower) — клик: lower = true для Shift+клика и правой кнопки;
+// onHover(lot | null) — участок под мышью
 export function initPicker({ onPick, onHover }) {
   const canvas = scene.renderer.domElement
 
   canvas.addEventListener('pointerdown', (event) => {
-    const building = pick(event)
-    if (!building) return
+    const lot = pick(event)
+    if (!lot) return
 
-    onPick(building, event.shiftKey || event.button === 2)
+    onPick(lot, event.shiftKey || event.button === 2)
   })
 
   canvas.addEventListener('pointermove', (event) => {
-    const building = pick(event)
-    canvas.style.cursor = building ? 'pointer' : 'default'
-    onHover(building)
+    const lot = pick(event)
+    canvas.style.cursor = lot ? 'pointer' : 'default'
+    onHover(lot)
   })
 
   // правая кнопка сносит этаж, а не открывает меню

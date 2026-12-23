@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { city } from '../city.js'
+import { world } from '../world.js'
 import { approach } from '../utilities.js'
 
 // СЦЕНА — ортографическая камера смотрит на квартал сверху под 45°
@@ -17,9 +17,9 @@ export const layout = {
 
 export function plotPosition(street, plot) {
   return {
-    x: (plot - (city.plots - 1) / 2) * layout.pitch,
+    x: (plot - (world.plots - 1) / 2) * layout.pitch,
     // улица 0 — ближняя к зрителю
-    z: ((city.streets - 1) / 2 - street) * layout.streetPitch
+    z: ((world.streets - 1) / 2 - street) * layout.streetPitch
   }
 }
 
@@ -32,6 +32,9 @@ export const palettes = {
     plot: '#dcdad4',
     wall: '#c9c8c4',
     roof: '#e2e1dd',
+    leaf: '#6fae5c',
+    // собственное свечение листвы, чтобы ночью она не сливалась с землёй
+    leafGlow: 0,
     cursor: '#111111',
     hemisphereSky: '#ffffff',
     hemisphereGround: '#b9b6ad',
@@ -49,6 +52,8 @@ export const palettes = {
     plot: '#283252',
     wall: '#3b4256',
     roof: '#4a5268',
+    leaf: '#86d69a',
+    leafGlow: 0.13,
     cursor: '#ffffff',
     hemisphereSky: '#6a7bb0',
     hemisphereGround: '#0c1120',
@@ -159,10 +164,10 @@ function createGround() {
   scene.node.add(shadows)
 
   // дороги между улицами и по краям квартала
-  const length = city.plots * layout.pitch + 1.2
+  const length = world.plots * layout.pitch + 1.2
   const width = layout.streetPitch - layout.footprint - 0.25
 
-  for (let street = -1; street < city.streets; street++) {
+  for (let street = -1; street < world.streets; street++) {
     const road = new THREE.Mesh(
       new THREE.PlaneGeometry(length, width),
       scene.materials.road
@@ -185,11 +190,11 @@ function fitCamera() {
   scene.renderer.setSize(width, height)
 
   // края дорог: они на 0.6 длиннее квартала и выходят за крайние улицы
-  const halfX = (city.plots * layout.pitch) / 2 + 0.6
+  const halfX = (world.plots * layout.pitch) / 2 + 0.6
   const halfZ =
-    ((city.streets + 1) * layout.streetPitch) / 2 -
+    ((world.streets + 1) * layout.streetPitch) / 2 -
     (layout.footprint + 0.25) / 2
-  const top = city.maxFloors * layout.floorHeight
+  const top = world.maxFloors * layout.floorHeight
 
   const camera = scene.camera
   camera.updateMatrixWorld()

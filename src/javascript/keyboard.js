@@ -1,9 +1,10 @@
-import { city, getBuilding, raise, lower } from './city.js'
+import { world, getLot } from './world.js'
+import { add, remove } from './hand.js'
 import { setCursor } from './scene/buildings.js'
 import { clamp } from './utilities.js'
 
-// КЛАВИАТУРА — курсор ходит по участкам стрелками, Enter строит этаж,
-// Backspace сносит. Остальные клавиши приходят из sketch.js.
+// КЛАВИАТУРА — курсор ходит по участкам стрелками, Enter добавляет
+// этаж или росток, Backspace убирает. Остальные клавиши приходят из sketch.js.
 // Используем e.code, а не e.key — раскладка (рус/англ) не важна
 
 export const cursor = {
@@ -11,20 +12,20 @@ export const cursor = {
   plot: 0
 }
 
-export function moveCursorTo(building) {
-  cursor.street = building.street
-  cursor.plot = building.plot
-  setCursor(building)
+export function moveCursorTo(lot) {
+  cursor.street = lot.street
+  cursor.plot = lot.plot
+  setCursor(lot)
 }
 
 function moveCursor(dStreet, dPlot) {
-  cursor.street = clamp(cursor.street + dStreet, 0, city.streets - 1)
-  cursor.plot = clamp(cursor.plot + dPlot, 0, city.plots - 1)
-  setCursor(getBuilding(cursor.street, cursor.plot))
+  cursor.street = clamp(cursor.street + dStreet, 0, world.streets - 1)
+  cursor.plot = clamp(cursor.plot + dPlot, 0, world.plots - 1)
+  setCursor(getLot(cursor.street, cursor.plot))
 }
 
-function cursorBuilding() {
-  return getBuilding(cursor.street, cursor.plot)
+function cursorLot() {
+  return getLot(cursor.street, cursor.plot)
 }
 
 const cursorKeys = {
@@ -33,10 +34,10 @@ const cursorKeys = {
   // вверх — к дальней улице, как на экране
   ArrowUp: () => moveCursor(1, 0),
   ArrowDown: () => moveCursor(-1, 0),
-  Enter: () => raise(cursorBuilding()),
-  Equal: () => raise(cursorBuilding()),
-  Backspace: () => lower(cursorBuilding()),
-  Minus: () => lower(cursorBuilding())
+  Enter: () => add(cursorLot()),
+  Equal: () => add(cursorLot()),
+  Backspace: () => remove(cursorLot()),
+  Minus: () => remove(cursorLot())
 }
 
 // actions — { 'KeyR': () => …, … } — действия из остального инструмента
