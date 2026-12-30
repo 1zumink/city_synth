@@ -1,10 +1,5 @@
 import * as Tone from 'tone'
-import {
-  initWorld,
-  onWorldChange,
-  randomizeWorld,
-  shuffleRotations
-} from './world.js'
+import { initWorld, onWorldChange, scatter } from './world.js'
 import { initMixer, mixer } from './mixer.js'
 import {
   initVoices,
@@ -20,10 +15,9 @@ import {
   flashBuildings
 } from './scene/buildings.js'
 import { initPlants, flashPlants } from './scene/plants.js'
-import { initPicker } from './scene/picker.js'
-import { initKeyboard, moveCursorTo } from './keyboard.js'
-import { add, remove, toggleKind, toggleLife } from './hand.js'
-import { initPanelUI, togglePlay, toggleVoice, renderPlay } from './panel.js'
+import { initKeyboard } from './keyboard.js'
+import { effects, toggleEffect } from './effects.js'
+import { initPanelUI, togglePlay, renderPlay, nudgeLevel } from './panel.js'
 import { initThemeUI, setTheme, toggleTheme, savedTheme } from './theme.js'
 import { initExportUI, savePicture, toggleRecording } from './export.js'
 import { createButton, createToggleSet } from './ui/controls.js'
@@ -45,16 +39,6 @@ function initGraphics() {
   initScene('scene', savedTheme())
   initBuildings()
   initPlants()
-
-  initPicker({
-    onPick: (lot, isRemove) => {
-      moveCursorTo(lot)
-      isRemove ? remove(lot) : add(lot)
-    },
-    onHover: (lot) => {
-      if (lot) moveCursorTo(lot)
-    }
-  })
 
   onWorldChange(growBuildings)
   onStep((step, hits) => flashBuildings(hits))
@@ -94,28 +78,28 @@ function initUI() {
 
   initKeyboard({
     Space: togglePlay,
-    Digit1: () => toggleVoice(0),
-    Digit2: () => toggleVoice(1),
-    KeyT: toggleKind,
-    KeyL: toggleLife,
-    KeyR: randomizeWorld,
-    KeyS: shuffleRotations,
+    ArrowUp: () => nudgeLevel('city', 1),
+    ArrowDown: () => nudgeLevel('city', -1),
+    ArrowRight: () => nudgeLevel('plants', 1),
+    ArrowLeft: () => nudgeLevel('plants', -1),
+    KeyR: scatter,
     KeyN: toggleTheme,
     KeyP: savePicture,
     KeyM: toggleRecording,
-    Slash: toggleKeys
+    Slash: toggleKeys,
+    ...Object.fromEntries(
+      effects.map((effect) => [effect.code, () => toggleEffect(effect)])
+    )
   })
 }
 
 // Браузер разрешает звук только после действия пользователя, поэтому
 // запускаем его по первому клику или клавише — тем же нажатием, которое
-// впервые вмешивается в мир. Слушаем на погружении (capture), чтобы транспорт
+// впервые тянет полосу. Слушаем на погружении (capture), чтобы транспорт
 // успел запуститься раньше, чем сработает сам клик.
-// Квартал сам запускается от клика по сцене или от клавиши; клик по кнопке
-// и пробел не запускают — иначе тот же клик тут же бы его остановил
+// Квартал запускается от любого нажатия, кроме кнопки ▶ и пробела — иначе
+// они тут же бы его остановили. Шапка (тема, язык) музыку тоже не включает
 function initAudioUnlock() {
-  const canvas = document.querySelector('#scene canvas')
-
   function unlock(e) {
     document.removeEventListener('pointerdown', unlock, true)
     document.removeEventListener('keydown', unlock, true)
@@ -125,7 +109,9 @@ function initAudioUnlock() {
     document.getElementById('hint').classList.add('hidden')
 
     const startsCity =
-      e.type === 'keydown' ? e.code !== 'Space' : e.target === canvas
+      e.type === 'keydown'
+        ? e.code !== 'Space'
+        : !e.target.closest('.PlayButton, .Header')
     if (startsCity) {
       play()
       renderPlay()

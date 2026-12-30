@@ -8,11 +8,13 @@
   display: block;
 }
 
-/* подсказка до первого клика: мир уже живёт, но звука ещё нет */
+/* подсказка до первого клика: с чего начать */
 .Scene .hint {
   position: absolute;
   top: 12px;
-  left: 20px;
+  left: 0;
+  right: 0;
+  text-align: center;
   color: var(--text-muted);
   pointer-events: none;
   transition: opacity 300ms ease;

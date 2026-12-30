@@ -1,0 +1,61 @@
+/* кнопки эффектов голоса; --accent и --amount приходят от ряда */
+.Effects {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 16px 20px;
+}
+
+.Effect {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  overflow: hidden;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  transition:
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.Effect .label {
+  color: var(--text);
+}
+
+.Effect:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+/* сила эффекта: растёт вместе с насыщенностью голоса */
+.Effect::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background-color: var(--accent);
+  opacity: 0;
+  transform: scaleX(calc(0.15 + var(--amount, 0) * 0.85));
+  transform-origin: left;
+  transition:
+    opacity 120ms ease,
+    transform 600ms ease-out;
+}
+
+.Effect.active {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.Effect.active .label {
+  color: var(--accent);
+}
+
+.Effect.active::after {
+  opacity: 1;
+}

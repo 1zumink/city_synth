@@ -1,18 +1,19 @@
-/* одна строка: транспорт, мир и два голоса через тонкие разделители */
+/* снизу: эффекты города, темп, эффекты растений */
 .Panel {
   display: grid;
-  grid-template-columns: 260px 280px 1fr;
+  grid-template-columns: 1fr 340px 1fr;
   border-top: 1px solid var(--border);
   transition: border-color 400ms ease;
 }
 
-.Transport,
-.World,
-.Voice {
+.Transport {
   display: grid;
-  align-content: start;
-  gap: 10px;
-  padding: 14px 20px 16px;
+  align-content: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border: solid var(--border);
+  border-width: 0 1px;
+  transition: border-color 400ms ease;
 }
 
 .Transport .head {
@@ -21,36 +22,19 @@
   gap: 14px;
 }
 
-.World .row {
-  display: grid;
-  grid-template-columns: 48px 1fr;
+.Transport .Slider {
+  grid-template-columns: 24px 1fr 24px;
 }
 
-.World .title {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.Voices {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-}
-
-.World,
-.Voice {
-  border-left: 1px solid var(--border);
-  transition:
-    opacity 200ms ease,
-    border-color 400ms ease;
-}
-
+/* узкое окно: темп уходит под эффекты */
 @media (max-width: 1000px) {
   .Panel {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr 1fr;
   }
 
-  .Voices {
+  .Transport {
     grid-column: 1 / -1;
-    border-top: 1px solid var(--border);
+    order: 1;
+    border-width: 1px 0 0;
   }
 }

@@ -130,3 +130,16 @@ export function createToggleSet(options, selected, onSelect) {
 
   return { element, select }
 }
+
+// кнопка эффекта: буква клавиши, название и линия силы под ними
+export function createEffectButton(label, title, onClick) {
+  const element = document.createElement('button')
+  element.className = 'Effect'
+  element.innerHTML = `
+    <span class="label">${label}</span>
+    <span class="title">${title}</span>
+  `
+  element.addEventListener('click', onClick)
+
+  return element
+}

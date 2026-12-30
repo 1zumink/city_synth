@@ -1,6 +1,6 @@
 import * as Tone from 'tone'
-import { world, balance, onWorldChange } from './world.js'
-import { live } from './life.js'
+import { world, saturation, onWorldChange } from './world.js'
+import { initEffects, tuneEffects, tuneDelays } from './effects.js'
 import {
   cityVoice,
   initCityVoice,
@@ -14,18 +14,15 @@ import {
   tunePlantsVoice
 } from './voices/plants.js'
 
-// СЕКВЕНСОР — три петли на одном транспорте:
-// город бьёт шестнадцатыми, растения поют пунктирными восьмыми,
-// а раз в четверть мир делает вдох (life.js). Рисунки читаются заново
-// на каждом шаге, поэтому изменения мира слышны сразу
+// СЕКВЕНСОР — две петли на одном транспорте: город бьёт шестнадцатыми,
+// растения поют пунктирными восьмыми. Рисунки читаются заново на каждом
+// шаге, поэтому изменения квартала слышны сразу
 
 export const sequencer = {
   subdivision: '16n',
-  lifeInterval: '4n',
   bpm: 100,
   stepListeners: [],
-  plantListeners: [],
-  idleTimer: null
+  plantListeners: []
 }
 
 export const voices = [cityVoice, plantsVoice]
@@ -46,26 +43,25 @@ function draw(time, callback) {
 }
 
 function tuneVoices() {
-  const shares = balance()
-  tuneCityVoice(shares)
-  tunePlantsVoice(shares)
+  const amounts = saturation()
+  tuneCityVoice(amounts)
+  tunePlantsVoice(amounts)
+  tuneEffects(amounts)
 }
 
 export function initVoices(output) {
+  // темп задаём до эффектов: их задержки считаются от него
+  Tone.getTransport().bpm.value = sequencer.bpm
+
   initCityVoice(output)
   initPlantsVoice(output)
+  initEffects()
 
   onWorldChange(tuneVoices)
   tuneVoices()
 }
 
 export function initSequencer() {
-  const transport = Tone.getTransport()
-  transport.bpm.value = sequencer.bpm
-
-  // мир вдыхает чуть раньше доли — на саму долю он уже новый
-  transport.scheduleRepeat(live, sequencer.lifeInterval, '16n')
-
   new Tone.Sequence(
     (time, step) => {
       const hits = playCityStep(step, time)
@@ -84,9 +80,6 @@ export function initSequencer() {
       sequencer.plantListeners.forEach((listener) => listener(lots))
     )
   }, plantsVoice.interval).start(0)
-
-  // до первого клика звука нет, но мир уже живёт — в том же темпе
-  sequencer.idleTimer = setInterval(live, 60000 / sequencer.bpm)
 }
 
 export function isPlaying() {
@@ -94,21 +87,15 @@ export function isPlaying() {
 }
 
 export function play() {
-  clearInterval(sequencer.idleTimer)
   Tone.getTransport().start()
 }
 
-// стоп останавливает и музыку, и мир: они одно и то же
 export function stop() {
   Tone.getTransport().stop()
   sequencer.stepListeners.forEach((listener) => listener(-1, []))
 }
 
 export function setTempo(bpm) {
-  Tone.getTransport().bpm.rampTo(bpm, 0.1)
-}
-
-export function setVoiceMute({ channel }, mute) {
-  channel.mute = mute
-  channel.node.mute = mute
+  Tone.getTransport().bpm.value = bpm
+  tuneDelays()
 }

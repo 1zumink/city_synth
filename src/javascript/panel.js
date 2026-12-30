@@ -1,10 +1,10 @@
 import {
   world,
-  balance,
-  onWorldChange,
-  randomizeWorld,
-  shuffleRotations,
-  clearWorld
+  levels,
+  setLevel,
+  scatter,
+  saturation,
+  onWorldChange
 } from './world.js'
 import {
   sequencer,
@@ -14,25 +14,36 @@ import {
   isPlaying,
   play,
   stop,
-  setTempo,
-  setVoiceMute
+  setTempo
 } from './sequencer.js'
+import {
+  effects,
+  isEffectOn,
+  toggleEffect,
+  onEffectsChange
+} from './effects.js'
 import {
   createSlider,
   createPlayToggle,
   createButton,
-  createLinks
+  createEffectButton
 } from './ui/controls.js'
-import { createHandUI } from './hand.js'
+import { createFader } from './ui/fader.js'
+import { clamp } from './utilities.js'
 import { t } from './i18n.js'
 
-// ПАНЕЛЬ — одна строка: транспорт, мир (сам или вручную, что сажаем)
-// и колонки двух голосов. Клик по названию голоса глушит его
+// УПРАВЛЕНИЕ — слева полоса города, справа полоса растений, снизу
+// эффекты каждого под своей стороной, а между ними старт и темп
 
 export const panel = {
   playToggle: null,
   stepElements: [],
-  columns: []
+  // id голоса → полоса и ряд эффектов
+  faders: {},
+  effectRows: {},
+  effectButtons: [],
+  // шаг полосы со стрелок
+  nudge: 0.04
 }
 
 // ТРАНСПОРТ
@@ -72,13 +83,14 @@ function initTransportUI(container) {
   head.className = 'head'
 
   panel.playToggle = createPlayToggle(t('play.label'), isPlaying(), togglePlay)
-  head.appendChild(panel.playToggle.element)
-  head.appendChild(createSteps())
-  container.appendChild(head)
+  const scatterButton = createButton(t('scatter'), scatter)
+  scatterButton.title = t('scatter.hint')
+  head.append(panel.playToggle.element, createSteps(), scatterButton)
 
-  container.appendChild(
+  container.append(
+    head,
     createSlider(
-      t('tempo'),
+      'BPM',
       {
         min: 60,
         max: 160,
@@ -91,101 +103,61 @@ function initTransportUI(container) {
   )
 }
 
-// МИР
+// ПОЛОСЫ
 
-function initWorldUI(container) {
-  container.append(
-    ...createHandUI(),
-    createLinks([
-      createButton(t('random'), randomizeWorld),
-      createButton(t('rhythm'), shuffleRotations),
-      createButton(t('clear'), clearWorld)
-    ])
-  )
+export function nudgeLevel(id, direction) {
+  const next = levels()[id] + direction * panel.nudge
+  setLevel(id, clamp(next, 0, 1))
 }
 
-// ГОЛОСА
-
-export function toggleVoice(index) {
-  const voice = voices[index]
-  setVoiceMute(voice, !voice.channel.mute)
-  panel.columns[index].element.classList.toggle('off', voice.channel.mute)
-}
-
-function createVoiceColumn(voice, index) {
-  const element = document.createElement('div')
-  element.className = 'Voice'
-  element.style.setProperty('--accent', voice.color)
-  element.innerHTML = `
-    <div class="head">
-      <button class="name" title="${voice.hint} · ${t('voiceKey')} ${index + 1}">
-        <span class="mark"></span>${voice.title}
-      </button>
-      <div class="share" title="${t('share')}"><div class="fill"></div></div>
-      <span class="value"></span>
-    </div>
-  `
-
-  element
-    .querySelector('.name')
-    .addEventListener('click', () => toggleVoice(index))
-
-  const { channel } = voice
-  element.appendChild(
-    createSlider(
-      t('volume'),
-      {
-        min: -40,
-        max: 6,
-        step: 1,
-        value: channel.volume,
-        format: (value) => `${value}`
-      },
-      (value) => {
-        channel.volume = value
-        channel.node.volume.rampTo(value, 0.05)
-      }
-    )
-  )
-
-  const effect = voice[voice.fx.key]
-  element.appendChild(
-    createSlider(
-      voice.fx.title,
-      {
-        min: 0,
-        max: 1,
-        step: 0.01,
-        value: effect.wet,
-        format: (value) => `${Math.round(value * 100)}`
-      },
-      (value) => effect.node.wet.rampTo(value, 0.05)
-    )
-  )
-
-  return {
-    id: voice.id,
-    element,
-    mark: element.querySelector('.mark'),
-    fill: element.querySelector('.fill'),
-    share: element.querySelector('.head .value')
-  }
-}
-
-// сколько сейчас в квартале города и сколько растений
-function renderShares() {
-  const shares = balance()
-  panel.columns.forEach(({ id, fill, share }) => {
-    fill.style.transform = `scaleX(${shares[id]})`
-    share.innerText = Math.round(shares[id] * 100)
+function initFaders() {
+  voices.forEach((voice) => {
+    const fader = createFader({
+      title: voice.title,
+      color: voice.color,
+      onInput: (value) => setLevel(voice.id, value)
+    })
+    fader.element.title = voice.hint
+    panel.faders[voice.id] = fader
+    document.getElementById(`${voice.id}Fader`).appendChild(fader.element)
   })
 }
 
-// метка голоса вспыхивает на ноте — как окна домов и листва
-function flashMark(index, duration) {
-  panel.columns[index].mark.animate([{ opacity: 1 }, { opacity: 0.35 }], {
-    duration,
-    easing: 'ease-out'
+// ЭФФЕКТЫ
+
+function initEffectsUI() {
+  voices.forEach((voice) => {
+    const row = document.getElementById(`${voice.id}Effects`)
+    row.style.setProperty('--accent', voice.color)
+    panel.effectRows[voice.id] = row
+  })
+
+  effects.forEach((effect) => {
+    const button = createEffectButton(effect.label, t(`fx.${effect.id}`), () =>
+      toggleEffect(effect)
+    )
+    button.title = t(`fx.${effect.id}.hint`)
+    panel.effectButtons.push({ effect, button })
+    panel.effectRows[effect.voice].appendChild(button)
+  })
+}
+
+function renderEffects() {
+  panel.effectButtons.forEach(({ effect, button }) => {
+    button.classList.toggle('active', isEffectOn(effect))
+    button.setAttribute('aria-pressed', isEffectOn(effect))
+  })
+}
+
+// полосы показывают, сколько всего в квартале, а линия под кнопкой — силу
+// эффекта: она растёт вместе с насыщенностью голоса
+function renderLevels() {
+  const now = levels()
+  const amounts = saturation()
+
+  voices.forEach(({ id }) => {
+    panel.faders[id].render(now[id])
+    panel.effectRows[id].style.setProperty('--amount', amounts[id])
   })
 }
 
@@ -193,21 +165,20 @@ function showStep(step, hits) {
   panel.stepElements.forEach((element, index) => {
     element.classList.toggle('current', index === step)
   })
-  if (hits.length) flashMark(0, 240)
+  if (hits.length) panel.faders.city.flash(200)
 }
 
 export function initPanelUI() {
   initTransportUI(document.getElementById('transport'))
-  initWorldUI(document.getElementById('world'))
+  initFaders()
+  initEffectsUI()
 
-  panel.columns = voices.map(createVoiceColumn)
-  document
-    .getElementById('voices')
-    .append(...panel.columns.map(({ element }) => element))
+  onWorldChange(renderLevels)
+  renderLevels()
 
-  onWorldChange(renderShares)
-  renderShares()
+  onEffectsChange(renderEffects)
+  renderEffects()
 
   onStep(showStep)
-  onPlants(() => flashMark(1, 900))
+  onPlants(() => panel.faders.plants.flash(900))
 }

@@ -1,7 +1,7 @@
 // ЯЗЫК — русский или английский. Порядок: ?lang=en|ru в адресе (его
 // передаёт портфолио, когда встраивает синт в iframe) → сохранённый
 // в localStorage выбор → языки браузера (ru* → ru, иначе en).
-// Квартал живёт в #хеше (city.js), язык — в query, они не мешают друг другу
+// Квартал живёт в #хеше (world.js), язык — в query, они не мешают друг другу
 
 const LANGS = ['ru', 'en']
 const STORAGE_KEY = 'lang'
@@ -43,19 +43,17 @@ document.documentElement.lang = lang
 
 const strings = {
   ru: {
-    hint: 'мир живёт сам · клик — услышать и вмешаться',
+    title: 'Бетон и Плющ',
+    hint: 'тяни полосы: слева город, справа растения',
 
     'keys.title': 'Клавиши',
-    'keys.plot': 'участок',
-    'keys.floorKey': 'enter / ⌫',
-    'keys.floor': 'добавить / убрать',
-    'keys.voice': 'город / растения вкл / выкл',
-    'keys.kind': 'дом / росток',
-    'keys.life': 'мир сам / вручную',
     'keys.spaceKey': 'пробел',
     'keys.play': 'старт / стоп',
-    'keys.random': 'случайный квартал',
-    'keys.shuffle': 'перемешать ритм',
+    'keys.cityFx': 'эффекты города',
+    'keys.plantsFx': 'эффекты растений',
+    'keys.scatter': 'разбросать заново',
+    'keys.city': 'город больше / меньше',
+    'keys.plants': 'растений больше / меньше',
     'keys.theme': 'день / ночь',
     'keys.picture': 'картинка',
     'keys.record': 'запись',
@@ -73,45 +71,45 @@ const strings = {
     'play.label': 'квартал',
     'play.start': 'Запустить',
     'play.stop': 'Остановить',
-    tempo: 'темп',
-    random: 'случайно',
-    rhythm: 'ритм',
-    clear: 'расчистить',
-    volume: 'громкость',
-    voiceKey: 'клавиша',
-    share: 'сколько в квартале',
-
-    'life.title': 'мир',
-    'life.auto': 'живёт сам',
-    'life.manual': 'вручную',
-    'hand.title': 'клик',
-    'hand.floors': 'дом',
-    'hand.plants': 'росток',
+    scatter: 'разбросать',
+    'scatter.hint': 'Столько же, но на других участках',
 
     'city.title': 'Город',
     'city.hint': 'жёсткий щипок по сетке',
-    'city.fx': 'грязь',
     'plants.title': 'Растения',
     'plants.hint': 'тягучий голос мимо сетки',
-    'plants.fx': 'реверб',
+    'fx.overdrive': 'перегруз',
+    'fx.overdrive.hint': 'звук рвётся и жужжит',
+    'fx.crusher': '8 бит',
+    'fx.crusher.hint': 'звук крошится, как в старой приставке',
+    'fx.roll': 'дробь',
+    'fx.roll.hint': 'удар рассыпается на мелкие',
+    'fx.cityEcho': 'эхо',
+    'fx.cityEcho.hint': 'удары отскакивают от стен',
+    'fx.chorus': 'хорус',
+    'fx.chorus.hint': 'голос раздваивается и плывёт',
+    'fx.phaser': 'фейзер',
+    'fx.phaser.hint': 'волна проходит по звуку',
+    'fx.plantsEcho': 'эхо',
+    'fx.plantsEcho.hint': 'ноты прыгают слева направо',
+    'fx.reverb': 'реверб',
+    'fx.reverb.hint': 'большое пустое пространство',
 
     'lang.title': 'Язык'
   },
 
   en: {
-    hint: 'the world lives by itself · click to hear and step in',
+    title: 'Concrete & Ivy',
+    hint: 'drag the bars: city on the left, plants on the right',
 
     'keys.title': 'Keys',
-    'keys.plot': 'plot',
-    'keys.floorKey': 'enter / ⌫',
-    'keys.floor': 'add / remove',
-    'keys.voice': 'city / plants on / off',
-    'keys.kind': 'house / sprout',
-    'keys.life': 'world auto / manual',
     'keys.spaceKey': 'space',
     'keys.play': 'start / stop',
-    'keys.random': 'random block',
-    'keys.shuffle': 'shuffle rhythm',
+    'keys.cityFx': 'city effects',
+    'keys.plantsFx': 'plants effects',
+    'keys.scatter': 'scatter again',
+    'keys.city': 'more / less city',
+    'keys.plants': 'more / less plants',
     'keys.theme': 'day / night',
     'keys.picture': 'picture',
     'keys.record': 'record',
@@ -129,27 +127,29 @@ const strings = {
     'play.label': 'the block',
     'play.start': 'Start',
     'play.stop': 'Stop',
-    tempo: 'tempo',
-    random: 'random',
-    rhythm: 'rhythm',
-    clear: 'clear',
-    volume: 'volume',
-    voiceKey: 'key',
-    share: 'share of the block',
-
-    'life.title': 'world',
-    'life.auto': 'on its own',
-    'life.manual': 'manual',
-    'hand.title': 'click',
-    'hand.floors': 'house',
-    'hand.plants': 'sprout',
+    scatter: 'scatter',
+    'scatter.hint': 'Same amount, different plots',
 
     'city.title': 'City',
     'city.hint': 'hard pluck on the grid',
-    'city.fx': 'grit',
     'plants.title': 'Plants',
     'plants.hint': 'slow voice off the grid',
-    'plants.fx': 'reverb',
+    'fx.overdrive': 'drive',
+    'fx.overdrive.hint': 'the sound tears and buzzes',
+    'fx.crusher': '8 bit',
+    'fx.crusher.hint': 'crumbles like an old console',
+    'fx.roll': 'roll',
+    'fx.roll.hint': 'each hit scatters into tiny ones',
+    'fx.cityEcho': 'echo',
+    'fx.cityEcho.hint': 'hits bounce off the walls',
+    'fx.chorus': 'chorus',
+    'fx.chorus.hint': 'the voice doubles and drifts',
+    'fx.phaser': 'phaser',
+    'fx.phaser.hint': 'a wave sweeps through',
+    'fx.plantsEcho': 'echo',
+    'fx.plantsEcho.hint': 'notes jump left to right',
+    'fx.reverb': 'reverb',
+    'fx.reverb.hint': 'a large empty space',
 
     'lang.title': 'Language'
   }
@@ -161,6 +161,7 @@ export function t(key) {
 
 // статичный текст в index.html: элементы с data-i18n="ключ"
 export function applyStaticText(root = document) {
+  document.title = t('title')
   root.querySelectorAll('[data-i18n]').forEach((element) => {
     element.textContent = t(element.dataset.i18n)
   })

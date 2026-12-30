@@ -17,8 +17,6 @@ export const buildings = {
   items: [],
   plotMaterial: null,
   roofMaterial: null,
-  cursor: null,
-  cursorMaterial: null,
   textures: {}
 }
 
@@ -53,7 +51,6 @@ function createItem(lot) {
   )
   plot.position.set(x, layout.plotHeight / 2, z)
   plot.receiveShadow = true
-  plot.userData.lot = lot
   scene.node.add(plot)
 
   const map = buildings.textures.wall.clone()
@@ -78,12 +75,10 @@ function createItem(lot) {
   mesh.position.set(x, layout.plotHeight, z)
   mesh.castShadow = true
   mesh.receiveShadow = true
-  mesh.userData.lot = lot
   scene.node.add(mesh)
 
   return {
     lot,
-    plot,
     mesh,
     wallMaterial,
     color: new THREE.Color(cityVoice.color),
@@ -94,37 +89,6 @@ function createItem(lot) {
     startTime: performance.now() / 1000 + 0.3 + (lot.street + lot.plot) * 0.05,
     flash: 0
   }
-}
-
-function createCursor() {
-  const size = layout.footprint / 2 + 0.1
-  const points = [
-    [-size, -size],
-    [size, -size],
-    [size, size],
-    [-size, size]
-  ].map(([x, z]) => new THREE.Vector3(x, 0, z))
-
-  buildings.cursorMaterial = new THREE.LineBasicMaterial()
-  buildings.cursor = new THREE.LineLoop(
-    new THREE.BufferGeometry().setFromPoints(points),
-    buildings.cursorMaterial
-  )
-  buildings.cursor.position.y = layout.plotHeight + 0.01
-  buildings.cursor.visible = false
-  scene.node.add(buildings.cursor)
-}
-
-export function setCursor(lot) {
-  if (!lot) {
-    buildings.cursor.visible = false
-    return
-  }
-
-  const { x, z } = plotPosition(lot.street, lot.plot)
-  buildings.cursor.position.x = x
-  buildings.cursor.position.z = z
-  buildings.cursor.visible = true
 }
 
 function itemOf(lot) {
@@ -193,20 +157,13 @@ export function initBuildings() {
   buildings.roofMaterial = new THREE.MeshLambertMaterial()
 
   buildings.items = allLots().map(createItem)
-  createCursor()
 
   onFrame((dt, look) => {
     const now = performance.now() / 1000
 
     buildings.plotMaterial.color.copy(look.plot)
     buildings.roofMaterial.color.copy(look.roof)
-    buildings.cursorMaterial.color.copy(look.cursor)
 
     buildings.items.forEach((item) => updateItem(item, dt, look, now))
   })
-}
-
-// меши, по которым можно кликнуть: плиты и дома
-export function pickableMeshes() {
-  return buildings.items.flatMap((item) => [item.plot, item.mesh])
 }

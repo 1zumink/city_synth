@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>City Synth</title>
+    <title>Бетон и Плющ</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -16,7 +16,7 @@
 
   <body data-theme="day">
     <header class="Header">
-      <div class="logo">City Synth</div>
+      <div class="logo" data-i18n="title"></div>
 
       <div class="actions">
         <div id="saveActions"></div>
@@ -26,41 +26,43 @@
       </div>
     </header>
 
-    <main class="Scene" id="scene">
-      <div class="hint" id="hint" data-i18n="hint"></div>
+    <main class="Stage">
+      <div id="cityFader"></div>
 
-      <dl class="Keys" id="keys">
-        <dt>←↑→↓</dt>
-        <dd data-i18n="keys.plot"></dd>
-        <dt data-i18n="keys.floorKey"></dt>
-        <dd data-i18n="keys.floor"></dd>
-        <dt>t</dt>
-        <dd data-i18n="keys.kind"></dd>
-        <dt>l</dt>
-        <dd data-i18n="keys.life"></dd>
-        <dt>1 / 2</dt>
-        <dd data-i18n="keys.voice"></dd>
-        <dt data-i18n="keys.spaceKey"></dt>
-        <dd data-i18n="keys.play"></dd>
-        <dt>r</dt>
-        <dd data-i18n="keys.random"></dd>
-        <dt>s</dt>
-        <dd data-i18n="keys.shuffle"></dd>
-        <dt>n</dt>
-        <dd data-i18n="keys.theme"></dd>
-        <dt>p</dt>
-        <dd data-i18n="keys.picture"></dd>
-        <dt>m</dt>
-        <dd data-i18n="keys.record"></dd>
-        <dt>?</dt>
-        <dd data-i18n="keys.help"></dd>
-      </dl>
+      <div class="Scene" id="scene">
+        <div class="hint" id="hint" data-i18n="hint"></div>
+
+        <dl class="Keys" id="keys">
+          <dt>↑ ↓</dt>
+          <dd data-i18n="keys.city"></dd>
+          <dt>→ ←</dt>
+          <dd data-i18n="keys.plants"></dd>
+          <dt>a s d f</dt>
+          <dd data-i18n="keys.cityFx"></dd>
+          <dt>g h j k</dt>
+          <dd data-i18n="keys.plantsFx"></dd>
+          <dt data-i18n="keys.spaceKey"></dt>
+          <dd data-i18n="keys.play"></dd>
+          <dt>r</dt>
+          <dd data-i18n="keys.scatter"></dd>
+          <dt>n</dt>
+          <dd data-i18n="keys.theme"></dd>
+          <dt>p</dt>
+          <dd data-i18n="keys.picture"></dd>
+          <dt>m</dt>
+          <dd data-i18n="keys.record"></dd>
+          <dt>?</dt>
+          <dd data-i18n="keys.help"></dd>
+        </dl>
+      </div>
+
+      <div id="plantsFader"></div>
     </main>
 
     <footer class="Panel">
+      <section class="Effects" id="cityEffects"></section>
       <section class="Transport" id="transport"></section>
-      <section class="World" id="world"></section>
-      <section class="Voices" id="voices"></section>
+      <section class="Effects" id="plantsEffects"></section>
     </footer>
   </body>
 </html>

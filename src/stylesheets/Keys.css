@@ -2,7 +2,7 @@
 .Keys {
   position: absolute;
   top: 12px;
-  right: 20px;
+  right: 0;
   display: none;
   grid-template-columns: auto auto;
   gap: 4px 16px;

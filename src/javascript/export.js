@@ -3,10 +3,11 @@ import { mixer } from './mixer.js'
 import { scene } from './scene/scene.js'
 import { createButton, createLinks } from './ui/controls.js'
 import { download, timestampName } from './utilities.js'
+import { writeHash } from './world.js'
 import { t, shareUrl } from './i18n.js'
 
 // СОХРАНЕНИЕ КВАРТАЛА — картинка (PNG холста), звук (запись мастера
-// в .webm) и ссылка (квартал уже лежит в адресе страницы, см. city.js)
+// в .webm) и ссылка (квартал уже лежит в адресе страницы, см. world.js)
 
 export const exporter = {
   recording: false,
@@ -62,6 +63,7 @@ export async function toggleRecording() {
 
 export async function copyLink() {
   const button = exporter.buttons.link
+  writeHash()
   // язык кладём и в адрес — если буфер обмена недоступен, ссылку берут оттуда
   const url = shareUrl()
   history.replaceState(null, '', url)

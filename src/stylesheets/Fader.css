@@ -1,0 +1,47 @@
+/* сцена между двумя полосами */
+.Stage {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  min-height: 0;
+  padding: 16px 20px 20px;
+}
+
+/* вертикальная полоса голоса; --level — от 0 до 1 */
+.Fader {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 10px;
+  width: 84px;
+  height: 100%;
+}
+
+.Fader .title {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.Fader .track {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--border);
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.Fader .fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--accent);
+  opacity: 0.75;
+  transform: scaleY(var(--level, 0));
+  transform-origin: bottom;
+}
+
+.Fader .value {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,11 +1,12 @@
 import * as Tone from 'tone'
 
 // Мастер: каналы голосов → Gain → компрессор → лимитер → выход.
-// Рекордер слушает мастер после лимитера — записывается ровно то, что слышно
+// Рекордер слушает самый конец — записывается ровно то, что слышно
 
 export const mixer = {
   master: {
-    gain: 1,
+    // запас под все эффекты сразу
+    gain: 0.7,
     node: null
   },
   compressor: {
@@ -19,6 +20,11 @@ export const mixer = {
     threshold: -1,
     node: null
   },
+  // лимитер пропускает короткие пики, поэтому после него ещё запас
+  output: {
+    gain: 0.75,
+    node: null
+  },
   recorder: {
     node: null
   }
@@ -28,13 +34,15 @@ export function initMixer() {
   mixer.master.node = new Tone.Gain(mixer.master.gain)
   mixer.compressor.node = new Tone.Compressor(mixer.compressor)
   mixer.limiter.node = new Tone.Limiter(mixer.limiter)
+  mixer.output.node = new Tone.Gain(mixer.output.gain)
   mixer.recorder.node = new Tone.Recorder()
 
   mixer.master.node.chain(
     mixer.compressor.node,
     mixer.limiter.node,
+    mixer.output.node,
     Tone.getDestination()
   )
 
-  mixer.limiter.node.connect(mixer.recorder.node)
+  mixer.output.node.connect(mixer.recorder.node)
 }

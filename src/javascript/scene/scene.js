@@ -35,7 +35,6 @@ export const palettes = {
     leaf: '#6fae5c',
     // собственное свечение листвы, чтобы ночью она не сливалась с землёй
     leafGlow: 0,
-    cursor: '#111111',
     hemisphereSky: '#ffffff',
     hemisphereGround: '#b9b6ad',
     hemisphere: 1.6,
@@ -54,7 +53,6 @@ export const palettes = {
     roof: '#4a5268',
     leaf: '#86d69a',
     leafGlow: 0.13,
-    cursor: '#ffffff',
     hemisphereSky: '#6a7bb0',
     hemisphereGround: '#0c1120',
     hemisphere: 0.5,

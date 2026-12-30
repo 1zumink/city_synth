@@ -2,13 +2,25 @@ export function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max)
 }
 
+// amount от 0 до 1 → значение между краями диапазона
+export function mix([from, to], amount) {
+  return from + (to - from) * amount
+}
+
+// то же по логарифмической шкале — для частот
+export function mixFrequency([from, to], amount) {
+  return from * Math.pow(to / from, amount)
+}
+
+// НАСЫЩЕННОСТЬ — доля квартала → сила звука, обе от 0 до 1. Вначале растёт
+// быстрее: первые дома уже слышно, но расти есть куда до самого конца
+export function saturate(share) {
+  return 1 - Math.pow(1 - share, 1.6)
+}
+
 // целое случайное от min до max включительно
 export function randomInt(min, max) {
   return min + Math.floor(Math.random() * (max - min + 1))
-}
-
-export function randomItem(array) {
-  return array[Math.floor(Math.random() * array.length)]
 }
 
 // ЕВКЛИДОВ РИТМ — pulses ударов как можно ровнее по steps шагам.
@@ -39,14 +51,14 @@ export function approach(dt, speed) {
   return 1 - Math.exp(-dt * speed)
 }
 
-// имя файла по текущему времени: city-synth-2026-12-04-1530.png
+// имя файла по текущему времени: concrete-ivy-2026-12-04-1530.png
 export function timestampName(extension) {
   const now = new Date()
   const pad = (value) => String(value).padStart(2, '0')
   const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
   const time = `${pad(now.getHours())}${pad(now.getMinutes())}`
 
-  return `city-synth-${date}-${time}.${extension}`
+  return `concrete-ivy-${date}-${time}.${extension}`
 }
 
 export function download(url, fileName) {

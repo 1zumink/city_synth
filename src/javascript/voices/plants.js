@@ -1,12 +1,16 @@
 import * as Tone from 'tone'
 import { world, allLots } from '../world.js'
+import { connectEffects } from '../effects.js'
+import { mix, mixFrequency } from '../utilities.js'
 import { t } from '../i18n.js'
 
 // ГОЛОС РАСТЕНИЙ — мягкий и тягучий, живёт мимо сетки города. Его петля
 // идёт пунктирными восьмыми (3 против 4), а нота на каждом шаге — дело
 // случая: чем больше зелени, тем чаще, громче, гуще и длиннее.
+// В густой зелени одиночные ноты срастаются в аккорды, а над ними
+// с другой стороны стерео появляется высокий отблеск.
 // Участок задаёт ноту, густые заросли поют октавой выше.
-// Цепочка: фильтр → хорус → эхо → реверб → канал
+// Цепочка: слои → фильтр → эффекты (effects.js) → канал
 
 export const plantsVoice = {
   id: 'plants',
@@ -18,15 +22,15 @@ export const plantsVoice = {
   // с какой густоты участок поёт октавой выше
   octaveFrom: 6,
   // [почти нет зелени, всё заросло]
-  chance: [0.15, 0.95],
-  chord: [1, 3],
-  // длина ноты и случайное опоздание, в секундах
-  noteLength: [0.5, 2.6],
+  chance: [0.4, 0.95],
+  chord: [1, 4],
+  // длина ноты — в долях, случайное опоздание — в секундах
+  noteLength: [0.8, 3.5],
   lateness: 0.09,
   velocity: [0.35, 0.85],
   synth: {
-    volume: 11,
-    maxPolyphony: 24,
+    volume: 7,
+    maxPolyphony: 36,
     options: {
       harmonicity: 1.5,
       oscillator: { type: 'triangle' },
@@ -41,32 +45,32 @@ export const plantsVoice = {
     },
     node: null
   },
+  // отблеск октавой выше самой высокой ноты аккорда
+  shimmer: {
+    volume: -4,
+    maxPolyphony: 16,
+    from: 0.45,
+    pan: -0.7,
+    options: {
+      oscillator: { type: 'triangle' },
+      envelope: { attack: 0.5, decay: 0.3, sustain: 0.6, release: 1.6 }
+    },
+    node: null
+  },
   filter: {
     type: 'lowpass',
     frequency: 900,
     range: [600, 4500],
     node: null
   },
-  chorus: { wet: 0.5, frequency: 0.6, delayTime: 4, depth: 0.7, node: null },
-  pingPongDelay: {
-    wet: 0.25,
-    delayTime: '4n.',
-    maxDelay: 2,
-    feedback: 0.3,
-    range: [0.15, 0.5],
-    node: null
-  },
-  reverb: { wet: 0.45, decay: 6, node: null },
-  channel: { volume: -6, pan: 0.2, mute: false, node: null },
-  fx: { title: t('plants.fx'), key: 'reverb' },
-  // доля зелени в квартале, обновляется вместе с миром
-  share: 0
+  // channelCount: 2 — иначе Channel сводит хорус и пинг-понг в моно
+  channel: { volume: -6, pan: 0.2, channelCount: 2, mute: false, node: null },
+  // насыщенность, обновляется вместе с миром
+  amount: 0
 }
 
-const between = ([from, to], amount) => from + (to - from) * amount
-
 export function initPlantsVoice(output) {
-  const { synth, filter, chorus, pingPongDelay, reverb, channel } = plantsVoice
+  const { synth, shimmer, filter, channel } = plantsVoice
 
   synth.node = new Tone.PolySynth({
     voice: Tone.AMSynth,
@@ -74,27 +78,21 @@ export function initPlantsVoice(output) {
     volume: synth.volume,
     options: synth.options
   })
+  shimmer.node = new Tone.PolySynth({
+    voice: Tone.Synth,
+    maxPolyphony: shimmer.maxPolyphony,
+    volume: shimmer.volume,
+    options: shimmer.options
+  })
   filter.node = new Tone.Filter({
     type: filter.type,
     frequency: filter.frequency
   })
-  chorus.node = new Tone.Chorus(chorus).start()
-  pingPongDelay.node = new Tone.PingPongDelay({
-    wet: pingPongDelay.wet,
-    delayTime: pingPongDelay.delayTime,
-    maxDelay: pingPongDelay.maxDelay,
-    feedback: pingPongDelay.feedback
-  })
-  reverb.node = new Tone.Reverb(reverb)
   channel.node = new Tone.Channel(channel).connect(output)
 
-  synth.node.chain(
-    filter.node,
-    chorus.node,
-    pingPongDelay.node,
-    reverb.node,
-    channel.node
-  )
+  synth.node.connect(filter.node)
+  shimmer.node.chain(new Tone.Panner(shimmer.pan), filter.node)
+  connectEffects(plantsVoice.id, filter.node, channel.node)
 }
 
 // случайный заросший участок: гуще заросли — выше шанс
@@ -106,28 +104,41 @@ function pickLot(lots) {
 
 // возвращает прозвучавшие участки: по ним вспыхивает листва
 export function playPlants(time) {
-  const { share } = plantsVoice
+  const { synth, shimmer, amount } = plantsVoice
   const green = allLots().filter((lot) => lot.plants > 0)
-  if (!green.length || Math.random() > between(plantsVoice.chance, share)) {
+  if (!green.length || Math.random() > mix(plantsVoice.chance, amount)) {
     return []
   }
 
-  const size = Math.round(between(plantsVoice.chord, share * Math.random()))
+  const size = Math.round(
+    mix(plantsVoice.chord, amount * (0.5 + Math.random() * 0.5))
+  )
   const voices = new Map()
   for (let i = 0; i < size; i++) {
     const lot = pickLot(green)
     if (lot) voices.set(noteOf(lot), lot)
   }
 
+  const length =
+    mix(plantsVoice.noteLength, amount) * Tone.Time('4n').toSeconds()
+
   voices.forEach((lot, note) => {
-    plantsVoice.synth.node.triggerAttackRelease(
+    synth.node.triggerAttackRelease(
       note,
-      between(plantsVoice.noteLength, share),
+      length,
       time + Math.random() * plantsVoice.lateness,
-      between(plantsVoice.velocity, lot.plants / world.maxPlants) /
+      mix(plantsVoice.velocity, lot.plants / world.maxPlants) /
         Math.sqrt(voices.size)
     )
   })
+
+  if (amount > shimmer.from) {
+    const top = Math.max(
+      ...[...voices.keys()].map((note) => Tone.Frequency(note).toFrequency())
+    )
+    const level = (amount - shimmer.from) / (1 - shimmer.from)
+    shimmer.node.triggerAttackRelease(top * 2, length / 2, time, level * 0.6)
+  }
 
   return [...voices.values()]
 }
@@ -137,12 +148,9 @@ function noteOf(lot) {
   return note.transpose(lot.plants >= plantsVoice.octaveFrom ? 12 : 0).toNote()
 }
 
-// больше зелени — ярче тембр и длиннее эхо
+// больше зелени — ярче тембр
 export function tunePlantsVoice({ plants }) {
-  const { filter, pingPongDelay } = plantsVoice
-  plantsVoice.share = plants
-
-  const [low, high] = filter.range
-  filter.node.frequency.rampTo(low * Math.pow(high / low, plants), 0.6)
-  pingPongDelay.node.feedback.rampTo(between(pingPongDelay.range, plants), 0.6)
+  const { filter } = plantsVoice
+  plantsVoice.amount = plants
+  filter.node.frequency.rampTo(mixFrequency(filter.range, plants), 0.3)
 }
