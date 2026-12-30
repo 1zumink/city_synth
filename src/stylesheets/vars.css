@@ -9,7 +9,7 @@
   --text-muted: #8a877f;
   --recording: #ff5a4e;
 
-  --font: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font: 'Manrope', system-ui, sans-serif;
 }
 
 [data-theme='night'] {
