@@ -6,9 +6,22 @@
   transition: color 100ms ease;
 }
 
-.Link:hover,
 .Link.active {
   color: var(--text);
+}
+
+@media (hover: hover) {
+  .Link:hover {
+    color: var(--text);
+  }
+}
+
+/* пальцем: область нажатия больше самой надписи */
+@media (pointer: coarse) {
+  .Link {
+    padding: 10px 0;
+    margin: -10px 0;
+  }
 }
 
 /* идёт запись */

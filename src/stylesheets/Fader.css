@@ -1,7 +1,7 @@
 /* сцена между двумя полосами */
 .Stage {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   min-height: 0;
   padding: 16px 20px 20px;
 }
@@ -44,4 +44,18 @@
   font-weight: 500;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+  .Stage {
+    padding: 14px 12px;
+  }
+
+  .Fader {
+    width: 56px;
+  }
+
+  .Fader .title {
+    font-size: 11px;
+  }
 }

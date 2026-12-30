@@ -1,7 +1,7 @@
 /* кнопки эффектов голоса; --accent и --amount приходят от ряда */
 .Effects {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   padding: 16px 20px;
 }
@@ -27,9 +27,11 @@
   color: var(--text);
 }
 
-.Effect:hover {
-  color: var(--text);
-  border-color: var(--border-strong);
+@media (hover: hover) {
+  .Effect:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
 }
 
 /* сила эффекта: растёт вместе с насыщенностью голоса */
@@ -58,4 +60,51 @@
 
 .Effect.active::after {
   opacity: 1;
+}
+
+/* узкое окно: четыре кнопки в два ряда, каждая под своей полосой */
+@media (max-width: 800px) and (min-height: 501px) {
+  .Effects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .Effects {
+    gap: 6px;
+    padding: 12px;
+  }
+
+  /* середина — один просвет, а не два поля */
+  #cityEffects {
+    padding-right: 6px;
+  }
+
+  #plantsEffects {
+    padding-left: 6px;
+  }
+
+  .Effect {
+    padding: 7px 8px 9px;
+  }
+}
+
+/* телефон на боку: сцене нужна высота */
+@media (max-height: 500px) {
+  .Effects {
+    gap: 6px;
+    padding-block: 10px;
+  }
+
+  .Effect {
+    padding: 5px 8px 7px;
+  }
+}
+
+/* самые узкие телефоны */
+@media (max-width: 359px) {
+  .Effect {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
 }

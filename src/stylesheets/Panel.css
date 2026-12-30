@@ -1,7 +1,7 @@
 /* снизу: эффекты города, темп, эффекты растений */
 .Panel {
   display: grid;
-  grid-template-columns: 1fr 340px 1fr;
+  grid-template-columns: minmax(0, 1fr) 340px minmax(0, 1fr);
   border-top: 1px solid var(--border);
   transition: border-color 400ms ease;
 }
@@ -29,12 +29,23 @@
 /* узкое окно: темп уходит под эффекты */
 @media (max-width: 1000px) {
   .Panel {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .Transport {
     grid-column: 1 / -1;
     order: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
     border-width: 1px 0 0;
+  }
+}
+
+/* телефон: старт и темп в две строки */
+@media (max-width: 600px) {
+  .Transport {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 12px;
   }
 }

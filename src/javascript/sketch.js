@@ -118,8 +118,18 @@ function initAudioUnlock() {
     }
   }
 
+  // на телефоне касание ещё не считается действием, считается отпускание:
+  // пробуем, пока звук не пойдёт
+  const releases = ['pointerup', 'touchend', 'click']
+  async function resume() {
+    await Tone.start()
+    if (Tone.getContext().state !== 'running') return
+    releases.forEach((type) => document.removeEventListener(type, resume, true))
+  }
+
   document.addEventListener('pointerdown', unlock, true)
   document.addEventListener('keydown', unlock, true)
+  releases.forEach((type) => document.addEventListener(type, resume, true))
 }
 
 export function initSketch() {
